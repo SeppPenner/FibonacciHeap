@@ -86,4 +86,50 @@ public class FibonacciHeapTests
         var heap = new FibonacciHeap<string, int>();
         _ = heap.MinimumValue;
     }
+
+    /// <summary>
+    /// Checks whether the pop action returns all values in ascending order, which covers the consolidation
+    /// of the root list.
+    /// </summary>
+    [TestMethod]
+    public void PopManyValuesReturnsThemInAscendingOrder()
+    {
+        var heap = new FibonacciHeap<int, int>();
+        var priorities = new[] { 42, 7, 19, 3, 88, 15, 1, 63, 27, 5, 51, 34, 12, 76, 8 };
+
+        foreach (var priority in priorities)
+        {
+            heap.Push(priority, priority);
+        }
+
+        var poppedValues = new List<int>();
+
+        while (!heap.IsEmpty())
+        {
+            poppedValues.Add(heap.Pop().Value);
+        }
+
+        CollectionAssert.AreEqual(priorities.OrderBy(priority => priority).ToArray(), poppedValues.ToArray());
+    }
+
+    /// <summary>
+    /// Checks whether the decrease key action moves a child node back to the front of the heap.
+    /// </summary>
+    [TestMethod]
+    public void DecreaseKeyOnChildNodeReturnsProperMinimum()
+    {
+        var heap = new FibonacciHeap<string, int>();
+        var nodes = new List<HeapNode<string, int>>();
+
+        for (var i = 0; i < 8; i++)
+        {
+            nodes.Add(heap.Push($"n{i}", 100 + i));
+        }
+
+        // The pop consolidates the root list, so that some of the nodes become children.
+        heap.Pop();
+        heap.DecreaseKey(nodes[7], 1);
+
+        Assert.AreEqual("n7", heap.Pop().Value);
+    }
 }

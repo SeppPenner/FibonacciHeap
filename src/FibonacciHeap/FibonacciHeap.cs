@@ -168,20 +168,17 @@ public class FibonacciHeap<TValue, TPriority> : IFibonacciHeap<TValue, TPriority
             return minElem;
         }
 
-        if (toVisit.IsNullOrEmpty())
-        {
-            throw new EmptyHeapException();
-        }
-
-        if (toVisit.First is null)
-        {
-            throw new EmptyHeapException();
-        }
-
+        // The root list is walked once, starting at the minimum value, until the circular list is closed again.
+        // toVisit is empty on the first iteration, so First is only accessed once at least one node was added.
         for (var current = this.minimumValue;
-             toVisit.Count == 0 || toVisit.First.Value != current;
+             toVisit.Count == 0 || toVisit.First!.Value != current;
              current = current?.Next)
         {
+            if (current is null)
+            {
+                break;
+            }
+
             toVisit.AddLast(current);
         }
 
