@@ -80,11 +80,11 @@ public class FibonacciHeapTests
     /// <summary>
     /// Checks whether the minimum value action throws an exception when the heap is empty.
     /// </summary>
-    [TestMethod, ExpectedException(typeof(EmptyHeapException))]
+    [TestMethod]
     public void WhenEmptyHeapThrowsException()
     {
         var heap = new FibonacciHeap<string, int>();
-        _ = heap.MinimumValue;
+        Assert.ThrowsExactly<EmptyHeapException>(() => heap.MinimumValue);
     }
 
     /// <summary>

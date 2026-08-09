@@ -19,7 +19,7 @@ Layout:
 
 ## Build and test
 
-Target framework is `net9.0`, `TreatWarningsAsErrors` is on, so every warning breaks the build.
+Target framework is `net10.0`, `TreatWarningsAsErrors` is on, so every warning breaks the build.
 
 ```powershell
 dotnet restore src/FibonacciHeap.sln --source https://api.nuget.org/v3/index.json
@@ -56,7 +56,7 @@ Versioning runs through `GitVersion.MsBuild`. Every released change gets a new e
 `Changelog.md` in the existing format:
 
 ```
-* **Version 1.0.8.0 (2026-08-09)** : Short description of the change.
+* **Version 1.0.9.0 (2026-08-09)** : Short description of the change.
 ```
 
 ## Commits

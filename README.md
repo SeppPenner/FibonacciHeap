@@ -17,34 +17,45 @@ FibonacciHeap is an assembly/ library to build and use Fibonacci heaps in C#.
 ```csharp
 public void Test()
 {
-	FibonacciHeap heap = new FibonacciHeap();
-	bool empty = heap.IsEmpty();
-	var minValue = heap.Min;
-	var heapNode = heap.Pop();
-	//...
+    // The first type parameter is the value, the second one is the priority.
+    var heap = new FibonacciHeap<string, int>();
+
+    var nodeA = heap.Push("a", 20);
+    heap.Push("b", 10);
+
+    bool empty = heap.IsEmpty();
+    var minimumValue = heap.MinimumValue;
+
+    heap.DecreaseKey(nodeA, 5);
+
+    var heapNode = heap.Pop();
+    //...
 }
+```
+
+A custom `IComparer<TPriority>` can be passed to the constructor to change the ordering:
+
+```csharp
+var heap = new FibonacciHeap<string, int>(new ReversedIntComparer());
 ```
 
 ## Available methods
 ```csharp
-    public TValue Min {}
+    public TValue? MinimumValue { get; }
+
+    public HeapNode<TValue, TPriority> Push(TValue value, TPriority priority);
 
     public bool IsEmpty();
 
     public HeapNode<TValue, TPriority> Pop();
 
-    public void DecreaseKey(HeapNode<TValue, TPriority> entry, TPriority newPriorty);
+    public void DecreaseKey(HeapNode<TValue, TPriority> entry, TPriority newPriority);
 
-    public IEnumerator<TValue> GetEnumerator();
-
-    IEnumerator IEnumerable.GetEnumerator();
-
-    private void Cut(HeapNode<TValue, TPriority> entry);
-    
-    private HeapNode<TValue, TPriority> Merge(
-        HeapNode<TValue, TPriority> first,
-        HeapNode<TValue, TPriority> second);
+    public IEnumerator<TValue?> GetEnumerator();
 ```
+
+`MinimumValue` and `Pop` throw an `EmptyHeapException` if the heap is empty, `DecreaseKey` throws an
+`ArgumentException` if the node does not belong to the heap.
 
 Change history
 --------------
