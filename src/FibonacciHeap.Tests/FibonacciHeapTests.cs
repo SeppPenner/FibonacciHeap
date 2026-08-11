@@ -132,4 +132,97 @@ public class FibonacciHeapTests
 
         Assert.AreEqual("n7", heap.Pop().Value);
     }
+
+    /// <summary>
+    /// Checks whether the decrease key action rejects a priority that is higher than the current one.
+    /// </summary>
+    [TestMethod]
+    public void DecreaseKeyWithHigherPriorityThrowsException()
+    {
+        var heap = new FibonacciHeap<string, int>();
+
+        var node = heap.Push("a", 5);
+        heap.Push("b", 10);
+
+        Assert.ThrowsExactly<ArgumentException>(() => heap.DecreaseKey(node, 100));
+
+        // The heap is untouched by the rejected call, so the smaller entry is still the minimum.
+        Assert.AreEqual("a", heap.MinimumValue);
+        Assert.AreEqual("a", heap.Pop().Value);
+        Assert.AreEqual("b", heap.Pop().Value);
+    }
+
+    /// <summary>
+    /// Checks whether the decrease key action keeps an unchanged priority.
+    /// </summary>
+    [TestMethod]
+    public void DecreaseKeyWithSamePriorityKeepsProperMinimum()
+    {
+        var heap = new FibonacciHeap<string, int>();
+
+        var node = heap.Push("a", 20);
+        heap.Push("b", 10);
+
+        heap.DecreaseKey(node, 20);
+
+        Assert.AreEqual("b", heap.Pop().Value);
+        Assert.AreEqual("a", heap.Pop().Value);
+    }
+
+    /// <summary>
+    /// Checks whether the decrease key action judges the new priority by the comparer of the heap and not by the
+    /// natural order of the priority type.
+    /// </summary>
+    [TestMethod]
+    public void DecreaseKeyWithOwnComparerUsesTheComparer()
+    {
+        var heap = new FibonacciHeap<string, int>(new ReversedIntComparer());
+
+        heap.Push("a", 20);
+        var node = heap.Push("b", 10);
+
+        // The comparer reverses the order, so the larger number is the smaller priority. Lowering the number
+        // therefore raises the priority and has to be rejected.
+        Assert.ThrowsExactly<ArgumentException>(() => heap.DecreaseKey(node, 5));
+
+        heap.DecreaseKey(node, 30);
+
+        Assert.AreEqual("b", heap.MinimumValue);
+    }
+
+    /// <summary>
+    /// Checks whether the decrease key action rejects a node of another heap.
+    /// </summary>
+    [TestMethod]
+    public void DecreaseKeyWithForeignNodeThrowsException()
+    {
+        var heap = new FibonacciHeap<string, int>();
+        var otherHeap = new FibonacciHeap<string, int>();
+
+        heap.Push("a", 20);
+        var foreignNode = otherHeap.Push("b", 10);
+
+        Assert.ThrowsExactly<ArgumentException>(() => heap.DecreaseKey(foreignNode, 1));
+    }
+
+    /// <summary>
+    /// Checks whether the null or empty check accepts a null enumerable.
+    /// </summary>
+    [TestMethod]
+    public void IsNullOrEmptyReturnsTrueForNullEnumerable()
+    {
+        IEnumerable<string>? enumerable = null;
+
+        Assert.IsTrue(enumerable.IsNullOrEmpty());
+    }
+
+    /// <summary>
+    /// Checks whether the null or empty check distinguishes an empty from a filled enumerable.
+    /// </summary>
+    [TestMethod]
+    public void IsNullOrEmptyReturnsProperResultForEnumerables()
+    {
+        Assert.IsTrue(Array.Empty<string>().IsNullOrEmpty());
+        Assert.IsFalse(new[] { "a" }.IsNullOrEmpty());
+    }
 }

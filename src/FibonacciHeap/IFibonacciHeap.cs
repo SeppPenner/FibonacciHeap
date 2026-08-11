@@ -46,5 +46,8 @@ public interface IFibonacciHeap<TValue, TPriority> : IEnumerable<TValue?>
     /// </summary>
     /// <param name="entry">The entry.</param>
     /// <param name="newPriority">The new priority.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown if the entry does not belong to this heap or if the new priority is higher than the current one.
+    /// </exception>
     void DecreaseKey(HeapNode<TValue, TPriority> entry, TPriority newPriority);
 }

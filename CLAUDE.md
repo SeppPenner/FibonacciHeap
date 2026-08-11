@@ -14,7 +14,8 @@ Layout:
   - `EmptyHeapException.cs`, `EnumerableExtensions.cs` - supporting public types
   - `GlobalUsings.cs` - global usings, on top of `ImplicitUsings`
 - `src/FibonacciHeap.Tests/` - MSTest test project (`FibonacciHeapTests`, `ReversedIntComparer`)
-- `src/FibonacciHeap.sln`, `src/.editorconfig` - solution and formatting rules
+- `src/FibonacciHeap.sln`, `src/FibonacciHeap.sln.DotSettings`, `src/.editorconfig` - solution and
+  formatting rules
 - `Changelog.md`, `README.md`, `License.txt` - repository documentation
 
 ## Build and test
@@ -50,19 +51,48 @@ Follow the style that is already in the files, it is applied consistently everyw
 The public API is a shipped NuGet package: adding or renaming public members is a breaking change
 and belongs in the changelog, not in a drive-by edit.
 
+## Known quirks
+
+- **No packaging and no CI in this repository.** There is no `GeneratePackageOnBuild`, no `.nuspec`,
+  no `.github` folder and no `appveyor.yml`, although the README carries an AppVeyor badge and the
+  library ships as a NuGet package. The package is built somewhere else, so do not expect a release
+  pipeline here.
+- **`GetEnumerator` is unordered.** It enumerates the internal `HashSet` of nodes, so the values come
+  in no particular order, not in heap order.
+- **`MinimumValue` throws instead of returning a default.** An empty heap raises `EmptyHeapException`
+  from the property getter.
+- **`DecreaseKey` compares with `<= 0`.** An entry with a priority equal to the current minimum
+  becomes the new minimum.
+- **`HeapNode.MakeNew` redeclares `TValue` and `TPriority`.** They shadow the type parameters of the
+  class, which is why `HeapNode.cs` starts with `#pragma warning disable 693`. The call in `Push`
+  infers them from its arguments, so the behaviour is correct, but the shadowing is easy to misread.
+- **Priorities are judged by the comparer**, never by the natural order of `TPriority`. With
+  `ReversedIntComparer` the numerically larger value is the lower priority.
+
 ## Changelog and versioning
 
 Versioning runs through `GitVersion.MsBuild`. Every released change gets a new entry at the top of
 `Changelog.md` in the existing format:
 
 ```
-* **Version 1.0.9.0 (2026-08-09)** : Short description of the change.
+* **Version 1.0.10.0 (2026-08-11)** : Short description of the change.
 ```
+
+Releases are tagged with lightweight tags named after the version (`1.0.9`), matching the existing
+tags `1.0.1` to `1.0.8`. Set the tag before building anything that carries the version, otherwise
+GitVersion bakes a prerelease version into the output.
 
 ## Commits
 
 - Commit messages are written **in English only**.
 - Short, precise summary in the subject line, plus an explanatory body when needed.
+
+## Git
+
+- **Never use `git commit --amend`**, not even for purely local commits that were not pushed yet.
+  Write a follow up commit instead. Versions come from GitVersion, which resolves them from tags on
+  exact commits, so rewriting a commit moves the ground under an already computed version.
+- Do not push unless it was asked for.
 
 ## Punctuation
 

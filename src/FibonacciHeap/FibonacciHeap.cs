@@ -245,11 +245,21 @@ public class FibonacciHeap<TValue, TPriority> : IFibonacciHeap<TValue, TPriority
     /// </summary>
     /// <param name="entry">The entry.</param>
     /// <param name="newPriority">The new priority.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown if the entry does not belong to this heap or if the new priority is higher than the current one.
+    /// </exception>
     public void DecreaseKey(HeapNode<TValue, TPriority> entry, TPriority newPriority)
     {
         if (!this.nodes.Contains(entry))
         {
             throw new ArgumentException("Node belongs to other heap", nameof(entry));
+        }
+
+        // Raising the priority is rejected instead of being carried out, because the heap only repairs itself
+        // downwards. A raised priority would leave the entry as the minimum although another entry is smaller.
+        if (this.comparer.Compare(newPriority, entry.Priority) > 0)
+        {
+            throw new ArgumentException("New priority exceeds old priority", nameof(newPriority));
         }
 
         entry.Priority = newPriority;

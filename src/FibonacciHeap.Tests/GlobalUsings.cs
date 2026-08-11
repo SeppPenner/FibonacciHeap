@@ -1,5 +1,14 @@
-#pragma warning disable IDE0065 // Die using-Anweisung wurde falsch platziert.
+// --------------------------------------------------------------------------------------------------------------------
+// <copyright file="GlobalUsings.cs" company="Hämmer Electronics">
+//   Copyright (c) All rights reserved.
+// </copyright>
+// <summary>
+//   The global usings of the project.
+// </summary>
+// --------------------------------------------------------------------------------------------------------------------
+
+#pragma warning disable IDE0065 // The using directive was placed incorrectly.
 global using System.Collections.Generic;
 
 global using Microsoft.VisualStudio.TestTools.UnitTesting;
-#pragma warning restore IDE0065 // Die using-Anweisung wurde falsch platziert.
+#pragma warning restore IDE0065 // The using directive was placed incorrectly.
