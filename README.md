@@ -54,8 +54,10 @@ var heap = new FibonacciHeap<string, int>(new ReversedIntComparer());
     public IEnumerator<TValue?> GetEnumerator();
 ```
 
-`MinimumValue` and `Pop` throw an `EmptyHeapException` if the heap is empty. `DecreaseKey` throws an
-`ArgumentException` if the node does not belong to the heap or if the new priority is higher than the
+`MinimumValue` and `Pop` throw an `EmptyHeapException` if the heap is empty.
+
+`DecreaseKey` throws an `ArgumentException` in two cases: if the node does not belong to the heap,
+which includes a node that was already popped from it, and if the new priority is higher than the
 current one, because a Fibonacci heap can only repair itself towards smaller priorities. The new
 priority is judged by the comparer of the heap, so with a reversing comparer the numerically larger
 value is the lower priority.

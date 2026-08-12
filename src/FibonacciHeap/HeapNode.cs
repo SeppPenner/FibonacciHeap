@@ -7,7 +7,6 @@
 // </summary>
 // --------------------------------------------------------------------------------------------------------------------
 
-#pragma warning disable 693
 namespace FibonacciHeap;
 
 /// <summary>
@@ -67,12 +66,10 @@ public class HeapNode<TValue, TPriority>
     /// <summary>
     /// Creates a new heap node.
     /// </summary>
-    /// <typeparam name="TValue">The value type.</typeparam>
-    /// <typeparam name="TPriority">The priority type.</typeparam>
     /// <param name="value">The value.</param>
     /// <param name="priority">The priority.</param>
     /// <returns>A new <see cref="HeapNode{TValue,TPriority}"/>.</returns>
-    internal static HeapNode<TValue, TPriority> MakeNew<TValue, TPriority>(TValue value, TPriority priority)
+    internal static HeapNode<TValue, TPriority> MakeNew(TValue value, TPriority priority)
     {
         var node = new HeapNode<TValue, TPriority>
         {

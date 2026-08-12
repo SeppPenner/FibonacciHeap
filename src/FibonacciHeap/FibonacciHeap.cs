@@ -160,7 +160,7 @@ public class FibonacciHeap<TValue, TPriority> : IFibonacciHeap<TValue, TPriority
         this.minimumValue = this.Merge(this.minimumValue, minElem.Child);
 
         var tree = new Dictionary<int, HeapNode<TValue, TPriority>?>();
-        var toVisit = new LinkedList<HeapNode<TValue, TPriority>?>();
+        var toVisit = new LinkedList<HeapNode<TValue, TPriority>>();
 
         if (this.minimumValue == null)
         {
@@ -171,14 +171,9 @@ public class FibonacciHeap<TValue, TPriority> : IFibonacciHeap<TValue, TPriority
         // The root list is walked once, starting at the minimum value, until the circular list is closed again.
         // toVisit is empty on the first iteration, so First is only accessed once at least one node was added.
         for (var current = this.minimumValue;
-             toVisit.Count == 0 || toVisit.First!.Value != current;
-             current = current?.Next)
+             current is not null && (toVisit.Count == 0 || toVisit.First!.Value != current);
+             current = current.Next)
         {
-            if (current is null)
-            {
-                break;
-            }
-
             toVisit.AddLast(current);
         }
 
@@ -186,48 +181,42 @@ public class FibonacciHeap<TValue, TPriority> : IFibonacciHeap<TValue, TPriority
         {
             var current = globalCurrent;
 
+            // Every pass either stores the current root and leaves the loop, or it links two roots of the same
+            // degree and continues with the merged root of the next degree. The degree grows strictly, so the
+            // loop always ends.
             while (true)
             {
-                if (current is not null)
+                tree.TryGetValue(current.Degree, out var other);
+
+                if (other is null)
                 {
-                    if (!tree.ContainsKey(current.Degree))
-                    {
-                        tree.Add(current.Degree, null);
-                    }
-
-                    if (tree[current.Degree] == null)
-                    {
-                        tree[current.Degree] = current;
-                        break;
-                    }
-
-                    var other = tree[current.Degree];
-                    tree[current.Degree] = null;
-
-                    if (other is not null)
-                    {
-                        var min = this.comparer.Compare(other.Priority, current.Priority) < 0 ? other : current;
-                        var max = this.comparer.Compare(other.Priority, current.Priority) < 0 ? current : other;
-
-                        if (max.Next is not null)
-                        {
-                            max.Next.Previous = max.Previous;
-                        }
-
-                        if (max.Previous is not null)
-                        {
-                            max.Previous.Next = max.Next;
-                        }
-
-                        max.Next = max.Previous = max;
-                        min.Child = this.Merge(min.Child, max);
-                        max.Parent = min;
-
-                        max.Marked = false;
-                        ++min.Degree;
-                        current = min;
-                    }
+                    tree[current.Degree] = current;
+                    break;
                 }
+
+                tree[current.Degree] = null;
+
+                var otherIsSmaller = this.comparer.Compare(other.Priority, current.Priority) < 0;
+                var min = otherIsSmaller ? other : current;
+                var max = otherIsSmaller ? current : other;
+
+                if (max.Next is not null)
+                {
+                    max.Next.Previous = max.Previous;
+                }
+
+                if (max.Previous is not null)
+                {
+                    max.Previous.Next = max.Next;
+                }
+
+                max.Next = max.Previous = max;
+                min.Child = this.Merge(min.Child, max);
+                max.Parent = min;
+
+                max.Marked = false;
+                ++min.Degree;
+                current = min;
             }
 
             if (this.comparer.Compare(current.Priority, this.minimumValue.Priority) <= 0)
@@ -250,9 +239,11 @@ public class FibonacciHeap<TValue, TPriority> : IFibonacciHeap<TValue, TPriority
     /// </exception>
     public void DecreaseKey(HeapNode<TValue, TPriority> entry, TPriority newPriority)
     {
+        // A node leaves this set only by being popped, so a node that is missing here either came from another
+        // heap or was popped from this one already.
         if (!this.nodes.Contains(entry))
         {
-            throw new ArgumentException("Node belongs to other heap", nameof(entry));
+            throw new ArgumentException("Node does not belong to this heap or was already popped", nameof(entry));
         }
 
         // Raising the priority is rejected instead of being carried out, because the heap only repairs itself

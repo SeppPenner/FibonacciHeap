@@ -63,11 +63,13 @@ and belongs in the changelog, not in a drive-by edit.
   from the property getter.
 - **`DecreaseKey` compares with `<= 0`.** An entry with a priority equal to the current minimum
   becomes the new minimum.
-- **`HeapNode.MakeNew` redeclares `TValue` and `TPriority`.** They shadow the type parameters of the
-  class, which is why `HeapNode.cs` starts with `#pragma warning disable 693`. The call in `Push`
-  infers them from its arguments, so the behaviour is correct, but the shadowing is easy to misread.
 - **Priorities are judged by the comparer**, never by the natural order of `TPriority`. With
   `ReversedIntComparer` the numerically larger value is the lower priority.
+- **The consolidation loop in `Pop` must always make progress.** Each pass either stores the current
+  root and breaks, or it links two roots of the same degree and continues with the merged root. Do
+  not reintroduce a branch that leaves `current` untouched, that turns the `while (true)` into a
+  hang. `RandomOperationSequenceKeepsProperMinimum` carries a timeout so such a hang fails the test
+  run instead of blocking it.
 
 ## Changelog and versioning
 
@@ -75,7 +77,7 @@ Versioning runs through `GitVersion.MsBuild`. Every released change gets a new e
 `Changelog.md` in the existing format:
 
 ```
-* **Version 1.0.10.0 (2026-08-11)** : Short description of the change.
+* **Version 1.0.11.0 (2026-08-12)** : Short description of the change.
 ```
 
 Releases are tagged with lightweight tags named after the version (`1.0.9`), matching the existing

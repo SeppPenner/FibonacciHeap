@@ -206,6 +206,77 @@ public class FibonacciHeapTests
     }
 
     /// <summary>
+    /// Checks whether the decrease key action rejects a node that was popped from this very heap and names that
+    /// case in the message.
+    /// </summary>
+    [TestMethod]
+    public void DecreaseKeyOnPoppedNodeThrowsException()
+    {
+        var heap = new FibonacciHeap<string, int>();
+
+        var node = heap.Push("a", 5);
+        heap.Push("b", 10);
+
+        heap.Pop();
+
+        var exception = Assert.ThrowsExactly<ArgumentException>(() => heap.DecreaseKey(node, 1));
+        StringAssert.Contains(exception.Message, "already popped");
+    }
+
+    /// <summary>
+    /// Checks whether a long random sequence of pushes, pops and decrease key actions keeps the heap consistent
+    /// with a plain reference model. This covers the consolidation of the root list, which is the part of the pop
+    /// action that restructures the whole heap. The timeout turns a hanging consolidation into a failing test
+    /// instead of a blocked test run.
+    /// </summary>
+    [TestMethod]
+    [Timeout(30000)]
+    public void RandomOperationSequenceKeepsProperMinimum()
+    {
+        var random = new Random(20260811);
+        var heap = new FibonacciHeap<int, int>();
+        var model = new Dictionary<int, int>();
+        var handles = new Dictionary<int, HeapNode<int, int>>();
+        var nextId = 0;
+
+        for (var step = 0; step < 3000; step++)
+        {
+            var action = random.Next(100);
+
+            if (action < 50 || model.Count == 0)
+            {
+                var id = nextId++;
+                var priority = random.Next(1000);
+                handles[id] = heap.Push(id, priority);
+                model[id] = priority;
+            }
+            else if (action < 80)
+            {
+                var popped = heap.Pop();
+
+                Assert.AreEqual(model.Values.Min(), model[popped.Value], $"Wrong node popped in step {step}.");
+
+                model.Remove(popped.Value);
+                handles.Remove(popped.Value);
+            }
+            else
+            {
+                var id = model.Keys.ElementAt(random.Next(model.Count));
+                var newPriority = model[id] - random.Next(1, 50);
+                heap.DecreaseKey(handles[id], newPriority);
+                model[id] = newPriority;
+            }
+
+            Assert.AreEqual(model.Count == 0, heap.IsEmpty(), $"Wrong empty state in step {step}.");
+
+            if (model.Count > 0)
+            {
+                Assert.AreEqual(model.Values.Min(), model[heap.MinimumValue], $"Wrong minimum in step {step}.");
+            }
+        }
+    }
+
+    /// <summary>
     /// Checks whether the null or empty check accepts a null enumerable.
     /// </summary>
     [TestMethod]
