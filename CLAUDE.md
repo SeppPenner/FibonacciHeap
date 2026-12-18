@@ -20,7 +20,7 @@ Layout:
 
 ## Build and test
 
-Target framework is `net10.0`, `TreatWarningsAsErrors` is on, so every warning breaks the build.
+Target frameworks are `net10.0` and `net11.0`, `TreatWarningsAsErrors` is on, so every warning breaks the build.
 
 ```powershell
 dotnet restore src/FibonacciHeap.sln --source https://api.nuget.org/v3/index.json
